@@ -19,10 +19,10 @@ En HSI se registra la URL del manifiesto. HSI descarga el manifiesto y, al llega
 | `ejemplos/debug` | `lamansys-debug` | `CLINIC_HISTORY_TAB` | Los parámetros que recibe del slot y el contenido del `localStorage`. |
 | `ejemplos/hsi-events` | `lamansys-hsi-events` | `HOME_MENU` | Un campo de texto y un botón que emite `availableToLogout` con el mensaje escrito. Si el campo está vacío, emite el evento sin mensaje. |
 | `ejemplos/evento-estatico` | `lamansys-evento-estatico` | `HOME_MENU`, `RETINOGRAFY_STUDY` | Botones que emiten `availableToLogout` con un mensaje fijo, `availableToLogout` sin mensaje y `finishStudy`. |
-| `ejemplos/sesion` | `lamansys-sesion` | `SYSTEM_HOME_PAGE` | Un saludo con el nombre, el email y el último ingreso del usuario de la sesión. Ver [Información de la sesión](#información-de-la-sesión). |
+| `ejemplos/sesion` | `lamansys-sesion` | `SYSTEM_HOME_PAGE` | Un saludo con el nombre y el email de la persona que inició sesión, obtenidos por un backend propio con la API pública de HSI. Ver [Extensión con backend](#extensión-con-backend). |
 | `ejemplos/angular-material` | `lamansys-ejemplo-material` | `CLINIC_HISTORY_TAB` | Un formulario con Angular Material (campo de texto, select, datepicker y diálogo) que avisa a HSI si quedan cambios sin confirmar. |
 
-Los cinco primeros están escritos en JavaScript, sin dependencias. El último está escrito en Angular y se compila a un único `.js` (ver [Extensión con Angular y Angular Material](#extensión-con-angular-y-angular-material)).
+Los cinco primeros están escritos en JavaScript, sin dependencias; `sesion` incluye además un backend en Node.js, también sin dependencias. El último está escrito en Angular y se compila a un único `.js` (ver [Extensión con Angular y Angular Material](#extensión-con-angular-y-angular-material)).
 
 ## Servir los ejemplos en local
 
@@ -43,8 +43,9 @@ URLs de los manifiestos:
 | debug | `http://localhost:8083/debug/definition.json` |
 | hsi-events | `http://localhost:8083/hsi-events/definition.json` |
 | evento-estatico | `http://localhost:8083/evento-estatico/definition.json` |
-| sesion | `http://localhost:8083/sesion/definition.json` |
 | angular-material | `http://localhost:8083/angular-material/dist/definition.json` |
+
+El ejemplo `sesion` se sirve con su propio backend: ver [Extensión con backend](#extensión-con-backend).
 
 El manifiesto y el `.js` los descarga el navegador de quien usa HSI, no el servidor de HSI. Por eso `localhost` funciona cuando el navegador corre en la misma máquina que sirve los ejemplos.
 
@@ -97,7 +98,7 @@ HSI descarta las entradas sin `slot`, `url` o `componentName`, y lo informa en l
 | `CLINIC_HISTORY_TAB` | Solapa en la historia clínica | `{ patientId, institutionId }` |
 | `PATIENT_PROFILE` | Tarjeta en el perfil del paciente | `{ patientId, institutionId }` |
 | `APPOINTMENTS_TAB` | Solapa en turnos | `{ institutionId }` |
-| `RETINOGRAFY_STUDY` | Estudio de retinografía desde la lista de trabajo | `{ institutionId, appointment: { imagingStudyRequestId, patient: { id, firstName, lastName } } }` |
+| `RETINOGRAFY_STUDY` | Estudio de retinografía desde la lista de trabajo (solo en estudios de modalidad `RTE`) | `{ institutionId, appointment: { imagingStudyRequestId, patient: { id, firstName, lastName } } }` |
 | `APPOINTMENT_PAYMENT` | Componente de pago en el diálogo de detalle de turno | `{ appointmentId, institutionId }` |
 | `BOOKING_PATIENT_INFO` | Información del paciente en el paso 2 del diálogo de reserva de turno | `{ patientId, appointmentId, institutionId }` |
 
@@ -160,22 +161,6 @@ this.dispatchEvent(new CustomEvent('availableToLogout', {
 
 - **Liberar recursos al desmontar.** Al cambiar de pantalla, HSI quita el componente. Los timers, suscripciones y listeners se cierran en `disconnectedCallback` (JavaScript) o en `ngOnDestroy` (Angular).
 
-## Información de la sesión
-
-El ejemplo de `ejemplos/sesion` muestra los datos del usuario que inició sesión en HSI, sin backend propio:
-
-```js
-fetch('/api/account/info', { credentials: 'include' })
-```
-
-- El componente se ejecuta dentro de la página de HSI, por lo que una URL relativa como `/api/account/info` apunta al servidor de HSI.
-- El navegador envía la cookie de sesión de HSI (`token`) junto con el pedido. La cookie es `HttpOnly`: JavaScript no puede leerla, pero el navegador la envía en los pedidos a HSI.
-- La respuesta incluye, entre otros datos, `email`, `personDto.firstName`, `personDto.lastName` y `previousLogin`.
-
-> **Advertencia:** `/api/account/info` es el endpoint que usa el propio frontend de HSI, no una API pública. Puede cambiar entre versiones de HSI.
-
-Fuera de HSI (por ejemplo, al abrir el `.js` servido en local), el pedido falla y el componente muestra un mensaje de error.
-
 ## Extensión con Angular y Angular Material
 
 El ejemplo de `ejemplos/angular-material` usa **Angular 14** y **Angular Material 14**, las mismas versiones que HSI. Con Angular Elements, el componente se registra como web component, y un script junta los archivos compilados (`runtime.js`, `polyfills.js` y `main.js`) en un único `.js`.
@@ -221,12 +206,65 @@ El `.js` publicado **no incluye estilos globales**: dentro de HSI, el componente
 
 ## Extensión con backend
 
-Si la extensión tiene un backend propio, puede usar la sesión de HSI:
+El ejemplo de `ejemplos/sesion` muestra cómo un web component llama a su propio backend y cómo ese backend usa la sesión de HSI. Muestra el nombre y el email de la persona que inició sesión en HSI.
 
-- HSI guarda el token de sesión en la cookie `token`, con `HttpOnly`, path `/api` y el dominio configurado en HSI (variable `AUTH_DOMAIN`).
-- Para que el navegador envíe esa cookie, el backend de la extensión tiene que estar **en ese dominio o en un subdominio, bajo la ruta `/api`**.
-- Los pedidos desde el componente se hacen con `credentials: 'include'` (`fetch`) o `withCredentials: true` (Angular `HttpClient`).
-- El backend valida el token con la API pública de HSI: `GET /api/public-api/user/info/from-token`, con el token en el encabezado `user-token`. La API pública requiere además una API key.
+```
+Navegador (HSI)                    Backend de la extensión              HSI
+lamansys-sesion ── GET /api/sesion ──► servidor.js ── GET /api/public-api/ ──► API pública
+                   (cookie "token")    lee la cookie     user/person/from-token
+                                       "token"           (user-token + API key)
+```
+
+### Cómo llega la sesión al backend
+
+- HSI guarda el token de sesión en la cookie `token`, con `HttpOnly`, ruta `/api` y el dominio configurado en HSI (variable `AUTH_DOMAIN`).
+- `HttpOnly` impide que el web component lea la cookie, pero el navegador la envía en los pedidos al dominio de la cookie bajo la ruta `/api`. Por eso el backend de la extensión tiene que estar **en ese dominio o en un subdominio, bajo la ruta `/api`**.
+- El componente hace los pedidos con `credentials: 'include'` (`fetch`) o `withCredentials: true` (Angular `HttpClient`). Sin eso, el navegador no envía la cookie a otro origen.
+
+### Cómo valida la sesión el backend
+
+El backend llama a la API pública de HSI:
+
+- `GET /api/public-api/user/person/from-token`: devuelve, entre otros datos, `email`, `givenName` y `familyName`.
+- `GET /api/public-api/user/info/from-token`: devuelve `id` y `username`.
+
+Los dos reciben el token en el encabezado `user-token` y requieren una **API key** en el encabezado `api-key`, asociada a un usuario con el rol `API_USERS`. La API key es una credencial: vive solo en el backend, nunca en el `.js` del componente.
+
+Si el token venció o no es válido, el backend responde `401` y el componente muestra un mensaje.
+
+### CORS
+
+El componente se ejecuta en la página de HSI y llama al backend de la extensión, que está en otro origen. Para que el navegador acepte la respuesta de un pedido con credenciales, el backend responde con:
+
+- `Access-Control-Allow-Origin`: el origen exacto de HSI (nunca `*`, ni el origen que llegue en el pedido sin validarlo: eso permitiría a cualquier sitio usar la sesión de HSI).
+- `Access-Control-Allow-Credentials: true`.
+
+### URL del backend
+
+El componente arma la URL del backend a partir de la URL del `.js`, que HSI pasa en `url`: `new URL('/api/sesion', url)`. Así el mismo servidor sirve el componente y su API. Para usar otro servidor, el manifiesto puede indicar la URL de la API:
+
+```json
+"params": { "apiURL": "http://localhost:8084/api" }
+```
+
+### Probar en local
+
+Requiere Node.js 18 o superior y un HSI de desarrollo en la misma máquina (con `AUTH_DOMAIN=localhost`, el valor por defecto, la cookie llega a cualquier puerto de `localhost`).
+
+```bash
+cd ejemplos/sesion
+HSI_API_URL=http://localhost:8080/api HSI_ORIGEN=http://localhost:4200 HSI_API_KEY=<api-key> node servidor.js
+```
+
+| Variable | Descripción | Valor por defecto |
+|---|---|---|
+| `PUERTO` | Puerto del backend de la extensión | `8084` |
+| `HSI_API_URL` | URL base de la API de HSI | `http://localhost:8080/api` |
+| `HSI_ORIGEN` | Origen desde el que se abre HSI en el navegador | `http://localhost:4200` |
+| `HSI_API_KEY` | API key de la API pública de HSI | (obligatoria) |
+| `HSI_API_KEY_HEADER` | Nombre del encabezado de la API key | `api-key` |
+
+Después, registrar en HSI el manifiesto `http://localhost:8084/definition.json`. El componente aparece en la pantalla inicial del sistema.
 
 ## Presentación
 

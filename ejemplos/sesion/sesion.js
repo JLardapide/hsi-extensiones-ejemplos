@@ -1,14 +1,6 @@
 (function (customElements) {
   const TAG = 'lamansys-sesion';
 
-  // Endpoint de HSI que devuelve el usuario de la sesión. Es una API interna de
-  // HSI (la que usa su propio frontend), no un contrato público: puede cambiar.
-  // La URL es relativa: el componente se ejecuta dentro de la página de HSI, así
-  // que el pedido va al mismo servidor de HSI y el navegador envía la cookie de
-  // sesión ("token") automáticamente. La cookie es HttpOnly: JavaScript no puede
-  // leerla, pero sí usarla de esta forma.
-  const URL_USUARIO = '/api/account/info';
-
   const STYLES = `
     <style>
       .sesion {
@@ -21,34 +13,38 @@
       }
     </style>`;
 
-  const dos = (n) => String(n).padStart(2, '0');
-
-  // previousLogin llega como { date: { day, month, year }, time: { hours, minutes } }
-  const formatearFecha = (fechaHora) => {
-    if (!fechaHora || !fechaHora.date) {
-      return 'sin datos';
-    }
-    const { day, month, year } = fechaHora.date;
-    const { hours = 0, minutes = 0 } = fechaHora.time || {};
-    return `${dos(day)}/${dos(month)}/${year} ${dos(hours)}:${dos(minutes)}`;
+  // URL del backend de la extensión:
+  // - si el manifiesto define "params": { "apiURL": "..." }, se usa esa URL;
+  // - si no, se usa /api/sesion en el mismo servidor que sirve este .js.
+  //   HSI pasa en "url" la dirección completa del .js.
+  const urlDelBackend = (datos) => {
+    const apiURL = datos.definitionParams && datos.definitionParams.apiURL;
+    return apiURL ? `${apiURL.replace(/\/$/, '')}/sesion` : new URL('/api/sesion', datos.url).toString();
   };
 
   class Sesion extends HTMLElement {
     connectedCallback() {
+      // HSI envía todos los datos en el atributo "params", como JSON
+      const datos = JSON.parse(this.getAttribute('params') || '{}');
+
       const shadow = this.shadowRoot || this.attachShadow({ mode: 'open' });
       shadow.innerHTML = `${STYLES}<div class="sesion"><p>Cargando la sesión…</p></div>`;
 
       // Permite cancelar el pedido si HSI desmonta el componente antes de que responda.
       this.controlador = new AbortController();
 
-      fetch(URL_USUARIO, { credentials: 'include', signal: this.controlador.signal })
-        .then((respuesta) => {
-          if (!respuesta.ok) {
-            throw new Error(`HSI respondió ${respuesta.status}`);
-          }
-          return respuesta.json();
-        })
-        .then((usuario) => this.mostrarUsuario(usuario))
+      // credentials: 'include' hace que el navegador envíe la cookie de sesión de HSI
+      // al backend de la extensión.
+      fetch(urlDelBackend(datos), { credentials: 'include', signal: this.controlador.signal })
+        .then((respuesta) =>
+          respuesta.json().catch(() => ({})).then((cuerpo) => {
+            if (!respuesta.ok) {
+              throw new Error(cuerpo.error || `El backend respondió ${respuesta.status}`);
+            }
+            return cuerpo;
+          }),
+        )
+        .then((persona) => this.mostrarPersona(persona))
         .catch((error) => {
           if (error.name !== 'AbortError') {
             this.mostrarError(error);
@@ -60,24 +56,19 @@
       this.controlador.abort();
     }
 
-    mostrarUsuario(usuario) {
-      const persona = usuario.personDto || {};
-      const nombre = [persona.firstName, persona.lastName].filter(Boolean).join(' ') || 'sin nombre';
+    mostrarPersona(persona) {
+      const nombre = [persona.nombre, persona.apellido].filter(Boolean).join(' ') || 'sin nombre';
       this.mostrar([
         ['h3', `Bienvenido/a, ${nombre}`],
-        ['p', `Sesión iniciada como ${usuario.email || 'sin email'}.`],
-        ['p', `Último ingreso: ${formatearFecha(usuario.previousLogin)}`],
+        ['p', `Sesión iniciada en HSI como ${persona.email || 'sin email'}.`],
       ]);
     }
 
     mostrarError(error) {
-      this.mostrar([
-        ['p', `No se pudo obtener la sesión: ${error.message}.`, 'error'],
-        ['p', 'Este componente solo funciona dentro de HSI, con una sesión iniciada.'],
-      ]);
+      this.mostrar([['p', `No se pudo obtener la sesión: ${error.message}`, 'error']]);
     }
 
-    // textContent evita interpretar como HTML los datos que llegan de HSI.
+    // textContent evita interpretar como HTML los datos que llegan del backend.
     mostrar(lineas) {
       const contenedor = this.shadowRoot.querySelector('.sesion');
       contenedor.replaceChildren(
