@@ -39,7 +39,7 @@ docker compose exec -T db psql -U postgres -d hsi-db -v ON_ERROR_STOP=1 -1 < dat
 Crea:
 
 - La institución "Hospital de Prueba", con un sector ambulatorio y un consultorio.
-- El usuario admin como la profesional "Ana Médica", con los roles Especialista Médico, Administrativo y Administrador agenda en esa institución.
+- El usuario admin como la profesional "Ana Médica", con los roles Especialista Médico, Administrativo y Administrador agenda en esa institución, y el rol `API_USERS` para el ejemplo `sesion`.
 - El paciente "Juan Paciente" (ID 1, DNI 40000001).
 - Una agenda de lunes a viernes, de 8 a 12, desde hace 30 días hasta dentro de un año.
 - El próximo día hábil: un turno asignado al paciente a las 9:00 y una reserva online a las 9:15.
@@ -112,3 +112,15 @@ HSI_API_URL=http://localhost:8080/api HSI_ORIGEN=http://localhost:4200 HSI_API_K
 | `HSI_API_KEY_HEADER` | `api-key` |
 
 Manifiesto: `http://localhost:8084/definition.json`.
+
+Con el HSI de `docker compose` y los datos de prueba:
+
+1. Entrar a HSI como admin › API Keys › Agregar, y copiar la clave generada.
+2. Levantar el backend:
+
+   ```bash
+   cd ejemplos/sesion
+   HSI_API_URL=http://localhost:8280/api HSI_ORIGEN=http://localhost:8280 HSI_API_KEY=<api-key> node servidor.js
+   ```
+
+3. Registrar `http://localhost:8084/definition.json` en el backoffice. En el inicio de HSI aparece "Bienvenido/a, Ana Médica".

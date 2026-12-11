@@ -1,7 +1,7 @@
 -- Datos de prueba para el HSI de docker-compose.yml.
 -- Se corre una sola vez, sobre la base recién creada por HSI (después de que HSI terminó de arrancar).
 -- El usuario admin@example.com queda como profesional de la institución, con los roles para ver
--- turnos, agendas e historia clínica.
+-- turnos, agendas e historia clínica, y el rol para usar la API pública.
 
 ---------- INSTITUCIÓN ----------
 INSERT INTO public.address (id, city_id) VALUES (1, 1);
@@ -40,6 +40,10 @@ VALUES (1, 128, 1, 1, 1);
 -- Roles en la institución: Especialista Médico (3), Administrativo (5), Administrador agenda (9).
 INSERT INTO public.user_role (user_id, role_id, institution_id, deleted, created_by, updated_by)
 VALUES (1, 3, 1, false, 1, 1), (1, 5, 1, false, 1, 1), (1, 9, 1, false, 1, 1);
+
+-- Rol global API_USERS (32): permite usar la API pública con una API key del admin (ejemplo sesion).
+INSERT INTO public.user_role (user_id, role_id, institution_id, deleted, created_by, updated_by)
+VALUES (1, 32, -1, false, 1, 1);
 
 ---------- PACIENTE ----------
 INSERT INTO public.person (id, first_name, last_name, identification_type_id, identification_number, gender_id, birth_date)
