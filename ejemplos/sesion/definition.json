@@ -1,0 +1,8 @@
+[
+    {
+        "slot": "SYSTEM_HOME_PAGE",
+        "title": "Sesión",
+        "componentName": "lamansys-sesion",
+        "url": "./sesion.js"
+    }
+]

@@ -1,0 +1,4 @@
+node_modules/
+ejemplos/angular-material/proyecto/build/
+ejemplos/angular-material/proyecto/.angular/
+.DS_Store

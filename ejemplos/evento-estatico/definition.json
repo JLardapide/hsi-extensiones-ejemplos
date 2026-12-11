@@ -1,0 +1,14 @@
+[
+    {
+        "slot": "HOME_MENU",
+        "title": "Evento estático",
+        "componentName": "lamansys-evento-estatico",
+        "url": "./evento-estatico.js"
+    },
+    {
+        "slot": "RETINOGRAFY_STUDY",
+        "title": "Evento estático",
+        "componentName": "lamansys-evento-estatico",
+        "url": "./evento-estatico.js"
+    }
+]

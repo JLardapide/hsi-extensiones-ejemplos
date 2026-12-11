@@ -1,0 +1,8 @@
+[
+    {
+        "slot": "HOME_MENU",
+        "title": "Eventos de HSI",
+        "componentName": "lamansys-hsi-events",
+        "url": "./hsi-events.js"
+    }
+]

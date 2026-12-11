@@ -1,0 +1,8 @@
+[
+    {
+        "slot": "CLINIC_HISTORY_TAB",
+        "title": "Debug",
+        "componentName": "lamansys-debug",
+        "url": "./debug.js"
+    }
+]

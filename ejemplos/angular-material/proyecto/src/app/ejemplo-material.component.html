@@ -1,0 +1,37 @@
+<mat-card>
+  <mat-card-title>{{ datos?.title || 'Ejemplo con Angular Material' }}</mat-card-title>
+  <mat-card-subtitle>Parámetros recibidos del slot</mat-card-subtitle>
+
+  <mat-card-content>
+    <pre class="parametros">{{ datos?.params | json }}</pre>
+
+    <form [formGroup]="formulario" class="formulario">
+      <mat-form-field appearance="outline">
+        <mat-label>Motivo</mat-label>
+        <input matInput formControlName="motivo" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Especialidad</mat-label>
+        <mat-select formControlName="especialidad">
+          <mat-option *ngFor="let especialidad of especialidades; trackBy: trackById" [value]="especialidad">
+            {{ especialidad.nombre }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha</mat-label>
+        <input matInput [matDatepicker]="selectorFecha" formControlName="fecha" />
+        <mat-datepicker-toggle matSuffix [for]="selectorFecha"></mat-datepicker-toggle>
+        <mat-datepicker #selectorFecha></mat-datepicker>
+      </mat-form-field>
+    </form>
+  </mat-card-content>
+
+  <mat-card-actions align="end">
+    <button mat-flat-button color="primary" type="button" [disabled]="formulario.invalid" (click)="revisar()">
+      Revisar
+    </button>
+  </mat-card-actions>
+</mat-card>

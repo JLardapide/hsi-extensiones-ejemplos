@@ -1,0 +1,8 @@
+[
+    {
+        "slot": "CLINIC_HISTORY_TAB",
+        "title": "Ejemplo con Angular Material",
+        "componentName": "lamansys-ejemplo-material",
+        "url": "./ejemplo-material.js"
+    }
+]

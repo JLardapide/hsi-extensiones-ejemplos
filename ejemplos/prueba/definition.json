@@ -1,0 +1,62 @@
+[
+    {
+        "slot": "SYSTEM_HOME_PAGE",
+        "title": "Prueba SYSTEM_HOME_PAGE",
+        "componentName": "lamansys-prueba",
+        "url": "./prueba.js"
+    },
+    {
+        "slot": "HOME_MENU",
+        "title": "Prueba HOME_MENU",
+        "componentName": "lamansys-prueba",
+        "url": "./prueba.js"
+    },
+    {
+        "slot": "INSTITUTION_HOME_PAGE",
+        "title": "Prueba INSTITUTION_HOME_PAGE",
+        "componentName": "lamansys-prueba",
+        "url": "./prueba.js"
+    },
+    {
+        "slot": "INSTITUTION_MENU",
+        "title": "Prueba INSTITUTION_MENU",
+        "componentName": "lamansys-prueba",
+        "url": "./prueba.js"
+    },
+    {
+        "slot": "CLINIC_HISTORY_TAB",
+        "title": "Prueba CLINIC_HISTORY_TAB",
+        "componentName": "lamansys-prueba",
+        "url": "./prueba.js"
+    },
+    {
+        "slot": "PATIENT_PROFILE",
+        "title": "Prueba PATIENT_PROFILE",
+        "componentName": "lamansys-prueba",
+        "url": "./prueba.js"
+    },
+    {
+        "slot": "APPOINTMENTS_TAB",
+        "title": "Prueba APPOINTMENTS_TAB",
+        "componentName": "lamansys-prueba",
+        "url": "./prueba.js"
+    },
+    {
+        "slot": "RETINOGRAFY_STUDY",
+        "title": "Prueba RETINOGRAFY_STUDY",
+        "componentName": "lamansys-prueba",
+        "url": "./prueba.js"
+    },
+    {
+        "slot": "APPOINTMENT_PAYMENT",
+        "title": "Prueba APPOINTMENT_PAYMENT",
+        "componentName": "lamansys-prueba",
+        "url": "./prueba.js"
+    },
+    {
+        "slot": "BOOKING_PATIENT_INFO",
+        "title": "Prueba BOOKING_PATIENT_INFO",
+        "componentName": "lamansys-prueba",
+        "url": "./prueba.js"
+    }
+]
