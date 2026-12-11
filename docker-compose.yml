@@ -1,0 +1,44 @@
+# HSI completo en local para probar las extensiones de este repositorio.
+# Basado en la guía de instalación de HSI (dos contenedores: PostgreSQL y HSI).
+# Solo para pruebas locales: las claves de abajo no son secretas.
+
+name: hsi-extensiones
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: hsi-db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hsi-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  hsi:
+    image: historiaclinica/hsi:${HSI_VERSION:-v2.83.0}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${HSI_PUERTO:-8280}:8280"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_IP_PORT: db:5432
+      DATABASE_SCHEMA: hsi-db
+      DATABASE_USER: postgres
+      DATABASE_PASS: postgres
+      ADMIN_PASS: admin
+      SNOWSTORM_SERVICE: https://snowstorm.msal.gob.ar
+      TOKEN_SECRET: secreto-solo-para-pruebas-locales
+      DOCUMENT_ROOT_DIRECTORY: /mnt/hsi/
+    volumes:
+      - documentos:/mnt/hsi
+
+volumes:
+  db:
+  documentos:

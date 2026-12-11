@@ -15,6 +15,47 @@ Ejemplos para servir en local, registrar en HSI y tomar como punto de partida pa
 
 Todos están en JavaScript sin dependencias, salvo `angular-material`. El ejemplo `sesion` incluye un backend en Node.js, también sin dependencias.
 
+## Levantar HSI en local
+
+Requiere Docker. Desde la raíz del repositorio:
+
+```bash
+docker compose up -d
+```
+
+Levanta PostgreSQL y la imagen `historiaclinica/hsi` (por defecto `v2.83.0`). La primera vez tarda varios minutos, porque crea el esquema de la base. Está listo cuando responde `http://localhost:8280/api/public/version`.
+
+- HSI: `http://localhost:8280`, usuario `admin@example.com`, clave `admin`. Solo para pruebas locales.
+- Para registrar una extensión: backoffice (`http://localhost:8280/backoffice`) › Mas › Extensiones › Crear, con la URL del manifiesto.
+
+### Datos de prueba
+
+HSI arranca sin instituciones ni pacientes. Con HSI ya listo, una sola vez:
+
+```bash
+docker compose exec -T db psql -U postgres -d hsi-db -v ON_ERROR_STOP=1 -1 < datos-de-prueba.sql
+```
+
+Crea:
+
+- La institución "Hospital de Prueba", con un sector ambulatorio y un consultorio.
+- El usuario admin como la profesional "Ana Médica", con los roles Especialista Médico, Administrativo y Administrador agenda en esa institución.
+- El paciente "Juan Paciente" (ID 1, DNI 40000001).
+- Una agenda de lunes a viernes, de 8 a 12, desde hace 30 días hasta dentro de un año.
+- El próximo día hábil: un turno asignado al paciente a las 9:00 y una reserva online a las 9:15.
+
+Con esos datos se ven todos los slots salvo `RETINOGRAFY_STUDY`:
+
+| Slot | Dónde |
+|---|---|
+| `SYSTEM_HOME_PAGE`, `HOME_MENU` | Inicio, antes de elegir institución. |
+| `INSTITUTION_HOME_PAGE`, `INSTITUTION_MENU` | Al entrar a "Hospital de Prueba". |
+| `APPOINTMENTS_TAB` | Turnos, última solapa. |
+| `APPOINTMENT_PAYMENT` | Turnos › profesional "Médica Ana" › el turno de las 9:00. |
+| `BOOKING_PATIENT_INFO` | Turnos › la reserva de las 9:15 › Validar paciente. |
+| `PATIENT_PROFILE` | `http://localhost:8280/institucion/1/pacientes/profile/1` |
+| `CLINIC_HISTORY_TAB` | `http://localhost:8280/institucion/1/ambulatoria/paciente/1`, última solapa. |
+
 ## Servir los ejemplos en local
 
 Requiere Node.js. Desde la raíz del repositorio:
