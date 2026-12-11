@@ -100,7 +100,10 @@ Requiere Node.js 18 o superior y un HSI de desarrollo en la misma máquina:
 
 ```bash
 cd ejemplos/sesion
-HSI_API_URL=http://localhost:8080/api HSI_ORIGEN=http://localhost:4200 HSI_API_KEY=<api-key> node servidor.js
+HSI_API_URL=http://localhost:8080/api \
+HSI_ORIGEN=http://localhost:4200 \
+HSI_API_KEY=pegar-aca-la-api-key \
+node servidor.js
 ```
 
 | Variable | Valor por defecto |
@@ -120,7 +123,10 @@ Con el HSI de `docker compose` y los datos de prueba:
 
    ```bash
    cd ejemplos/sesion
-   HSI_API_URL=http://localhost:8280/api HSI_ORIGEN=http://localhost:8280 HSI_API_KEY=<api-key> node servidor.js
+   HSI_API_URL=http://localhost:8280/api \
+   HSI_ORIGEN=http://localhost:8280 \
+   HSI_API_KEY=pegar-aca-la-api-key \
+   node servidor.js
    ```
 
 3. Registrar `http://localhost:8084/definition.json` en el backoffice. En el inicio de HSI aparece "Bienvenido/a, Ana Médica".
