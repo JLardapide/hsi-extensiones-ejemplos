@@ -1,7 +1,18 @@
 // Solo para desarrollo local (npm start). Estos estilos NO forman parte del .js
 // publicado: dentro de HSI el componente toma el theme de Angular Material de HSI.
 // Se usa un theme "legacy" de Material 14, el mismo tipo de theme que usa HSI.
-@import '@angular/material/prebuilt-themes/indigo-pink.css';
+// El color primario es rosa a propósito, para que se note la diferencia con HSI.
+@use '@angular/material' as mat;
+
+$theme: mat.define-light-theme((
+  color: (
+    primary: mat.define-palette(mat.$pink-palette),
+    accent: mat.define-palette(mat.$indigo-palette),
+  ),
+));
+
+@include mat.core();
+@include mat.all-component-themes($theme);
 
 html,
 body {
